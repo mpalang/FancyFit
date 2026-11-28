@@ -39,6 +39,7 @@ from gui.Elements import Button
 from gui import __version__
 from utils.logger import add_logger
 from utils.auxiliary import fancyfitSettings, FitFunctions, data_class
+from utils.error_handling import ErrorBox
 
 from fit.workers import GlobalFitWorker
 
@@ -377,7 +378,7 @@ class MainWindow(QMainWindow):
         #     self.statusBar().showMessage(f'Executing Global Fit: {report}')
 
     def received_fit_error(self,Error):
-        ErrorBox('Fit Error',f'{type(Error).__name__}: {Error[0]}',details=Error[1],parent=self)
+        ErrorBox('Fit Error',f'{type(Error).__name__}: {Error[0]}',details=Error[1],parent=self) # get rid of extra ErrorBoxes and let excepthook handle everything?
 
 
     def received_result(self,result):
@@ -387,7 +388,7 @@ class MainWindow(QMainWindow):
             message = f"{len(self.gf.error_log)/self.gf.nfcn:.2%} ({len(self.gf.error_log)}/{self.gf.nfcn}) bad evaluations during fit."
             details = f"{';\n'.join(self.gf.error_log[0:5])}\n ... (and {len(self.gf.error_log)-5} more)" if len(self.gf.error_log)>5 else f"{';\n'.join(self.gf.error_log)}"
             self.logger.warning(message + f"|| Details: {details}")
-            ErrorBox('Fit Warning',message+' Consider changing boundaries or check function.',details=details,parent=self)
+            ErrorBox('Fit Warning',message+' Consider changing boundaries or check function.',details=details,parent=self) # get rid of extra ErrorBoxes and let excepthook handle everything?
 
         self.data.x_fit = self.gf.x
         self.data.y_fit = self.gf.y

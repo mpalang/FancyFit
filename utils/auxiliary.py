@@ -216,13 +216,13 @@ class fitFunction:
         return fitFunction(self.name,self.expr,self.parm_names,p0,p_lower,p_upper,self.common_parms,labels=labels)
  
 
-def conv(y, yc):
-    yc = np.asarray(yc, dtype=float)
-    yc = yc / np.sum(yc) #normalize convolution function
-    y_conv = np.convolve(y, yc, mode="full")
-    # center kernel
-    k = len(yc) // 2
-    return y_conv[k:k + len(y)]
+# def conv(y, yc): #TODO: Is this needed? Rather use the conv function from fittoolkit
+#     yc = np.asarray(yc, dtype=float)
+#     yc = yc / np.sum(yc) #normalize convolution function
+#     y_conv = np.convolve(y, yc, mode="full")
+#     # center kernel
+#     k = len(yc) // 2
+#     return y_conv[k:k + len(y)]
                
 class FitFunctions:
     def __init__(self):
@@ -274,23 +274,27 @@ class FitFunctions:
     
 
     def default(self):
+
+        irf = "gauss(x, 0, fwhm, 1)" # gauss that only allows to set the width to avoid user confusion.
+        self.funs['irf'] = fitFunction('irf',irf,['fwhm'],
+                                      [1],[0],[10],
+                                      [])
         
-        gauss = "A/(s*sqrt(2*pi))*exp(-(x-x0)**2/(2*s**2))"
-        self.funs['gauss'] = fitFunction('gauss',gauss,['x0','A','s'],
+        gauss = "gauss(x, x0, fwhm, A)"
+        self.funs['gauss'] = fitFunction('gauss',gauss,['x0','A','fwhm'],
                                       [0,1,1],[-1,0,0],[1,10,10],
                                       ['x0'])
         
-        dgauss = "-A*(x-x0)/(s**3*sqrt(2*pi))*exp(-(x-x0)**2/(2*s**2))"
-        self.funs['dgauss'] = fitFunction('dgauss',dgauss,['x0','A','s'],
+        dgauss = "dgauss(x, x0, fwhm, A)"
+        self.funs['dgauss'] = fitFunction('dgauss',dgauss,['x0','A','fwhm'],
                                       [0,1,1],[-1,0,0],[1,10,10],
                                       ['x0'])
         
-        d2gauss = "A*((x-x0)**2/s**4 - 1/s**2)/(s*sqrt(2*pi))*exp(-(x-x0)**2/(2*s**2))"
-        self.funs['d2gauss'] = fitFunction('d2gauss',d2gauss,['x0','A','s'],
+        d2gauss = "d2gauss(x, x0, fwhm, A)"
+        self.funs['d2gauss'] = fitFunction('d2gauss',d2gauss,['x0','A','fwhm'],
                                       [0,1,1],[-1,0,0],[1,10,10],
                                       ['x0'])
 
-        # exp_decay = "A*exp(-(x-x0)/tau)*heaviside(x-x0,0)"
         exp_decay = "ed(x,x0,A,tau)"
         self.funs['exp_decay'] = fitFunction('exp_decay',exp_decay,
                                              ['x0','A','tau'],
@@ -299,9 +303,14 @@ class FitFunctions:
                                              [1,1,np.inf],
                                              ['x0'])
         
-        second_order = "heaviside((x-x0),0)*A/(1+c0*k*(x-x0))"
+        second_order = "so(x, x0, A, k, c0)"
         self.funs['second_order'] = fitFunction('second_order',second_order,['x0','A','k','c0'],
                                       [0,1,1e-6,1],[-1,1,1e-8,1],[1,1,1e-5,1],
+                                      ['x0'])
+
+        second_order_tau = "so(x, x0, A, 1/tau, c0)"
+        self.funs['second_order_tau'] = fitFunction('second_order_tau',second_order_tau,['x0','A','tau','c0'],
+                                      [0,1,1e-6,1],[-1,1,1e-15,1],[1,1,1e5,1],
                                       ['x0'])
         
         edcg = 'edcg(x,x0,fwhm,A,tau)'
