@@ -24,7 +24,7 @@ def test_conv_gauss_matches_numerical_convolution():
     s = fwhm / (2 * np.sqrt(2 * np.log(2)))
     n = int(8 * s / dx)
     k = dx * np.arange(-n, n + 1)  # symmetric kernel, centred on 0
-    irf = np.exp(-k**2 / (2 * s**2))
+    irf = np.exp(-(k**2) / (2 * s**2))
     irf /= irf.sum()
     numeric = fftconvolve(exp_decay(x, x0, A, tau), irf, mode="same")
     analytic = exp_decay_conv_gauss(x, x0, fwhm, A, tau)
@@ -54,8 +54,10 @@ def test_conv_gauss_matches_erf_closed_form():
     x = np.linspace(-20, 100, 2000)
     s = fwhm / (2 * np.sqrt(2 * np.log(2)))
     t = x - x0
-    expected = (A / 2) * np.exp(s**2 / (2 * tau**2) - t / tau) * (
-        1 + erf((t - s**2 / tau) / (s * np.sqrt(2)))
+    expected = (
+        (A / 2)
+        * np.exp(s**2 / (2 * tau**2) - t / tau)
+        * (1 + erf((t - s**2 / tau) / (s * np.sqrt(2))))
     )
     np.testing.assert_allclose(
         exp_decay_conv_gauss(x, x0, fwhm, A, tau), expected, atol=1e-9
