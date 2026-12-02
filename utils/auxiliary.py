@@ -383,3 +383,9 @@ class FitFunctions:
             [1, 1, 1, 1e6],
             ["x0", "fwhm"],
         )
+
+
+def interp2d(x_new, y_new, x, y, Z):
+    # Z has shape (len(y), len(x))
+    Zx = np.array([np.interp(x_new, x, row) for row in Z])            # (len(y), len(x_new))
+    return np.array([np.interp(y_new, y, col) for col in Zx.T]).T     # (len(y_new), len(x_new))

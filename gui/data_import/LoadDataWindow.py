@@ -37,6 +37,7 @@ from gui.Elements import (
     open_path,
 )
 from gui.data_import.LochiImport import LochiImportWindow
+from gui.main_window_panels import FunctionsInputPanel
 
 
 # =============================================================================
@@ -71,7 +72,7 @@ class LoadDataWindow(QDialog):
         self.layout = QVBoxLayout()
         self.data_type_dropdown = Dropdown(
             self.layout,
-            ["Multiple Files", "Lochi", "One File"],
+            ["Multiple Files", "Lochi", "One File", "Test Data"],
             command=self.on_data_type_change,
         )
 
@@ -107,6 +108,8 @@ class LoadDataWindow(QDialog):
             return self.create_lochi_input()
         elif data_type == "One File":
             return self.create_one_file_input()
+        elif data_type == "Test Data":
+            return self.create_test_data_input()
         else:
             raise ValueError(f"Unknown data type: {data_type}")
 
@@ -141,6 +144,14 @@ class LoadDataWindow(QDialog):
         layout = QVBoxLayout()
         Label(layout, "Data Path", bold=True)
         self.data_path = open_path(layout, default_path=self.set.x_data_path)
+        widget.setLayout(layout)
+        return widget
+
+    def create_test_data_input(self): #TODO: Implement test data input fields.
+        widget = QWidget()
+        layout = QVBoxLayout()
+        funs_panel = FunctionsInputPanel()
+        layout.addWidget(funs_panel)
         widget.setLayout(layout)
         return widget
 

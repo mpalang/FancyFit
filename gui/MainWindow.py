@@ -38,7 +38,7 @@ from gui.Elements import Button
 
 from gui import __version__
 from utils.logger import add_logger
-from utils.auxiliary import fancyfitSettings, FitFunctions, data_object
+from utils.auxiliary import fancyfitSettings, FitFunctions, data_object, interp2d
 from utils.error_handling import ErrorBox
 
 from fit.workers import GlobalFitWorker
@@ -353,14 +353,17 @@ class MainWindow(QMainWindow):
     # =============================================================================
     def prepare_fit_settings(self):
         # Prepare settings for global fit
-
         settings = {
             "method": self.fsp.method,
             "iterations": self.set.fit_iterations,
             "common_parms": self.fip.common_parms,
+            "fast_fit": [self.fsp.fast_fit_checkbox.isChecked(),
+                         self.fsp.fast_fit_x_datapoints_input.value(), 
+                         self.fsp.fast_fit_y_datapoints_input.value(),
+                        ]
         }
-
         return settings
+
 
     def execute_global_fit(self):
         self.statusBar().showMessage("Executing Global Fit...")
@@ -368,17 +371,18 @@ class MainWindow(QMainWindow):
         settings = self.prepare_fit_settings()
 
         self.thread = QThread()
-        self.worker = GlobalFitWorker(
+        self.gf_worker = GlobalFitWorker(
             self.data, self.fip.funs, self.fip.parms, self.fip.bounds, settings=settings
         )
-        self.worker.moveToThread(self.thread)
-        self.thread.started.connect(self.worker.run)
-        self.worker.progress.connect(self.update_fit_progress)
-        self.worker.result.connect(self.received_result)
-        self.worker.error.connect(self.received_fit_error)
-        self.worker.finished.connect(self.fit_finished)
+        self.gf_worker.moveToThread(self.thread)
+        self.thread.started.connect(self.gf_worker.run)
+        self.gf_worker.progress.connect(self.update_fit_progress)
+        self.gf_worker.result.connect(self.received_result)
+        self.gf_worker.error.connect(self.received_fit_error)
+        self.gf_worker.finished.connect(self.fit_finished)
 
         self.thread.start()
+
 
     def update_fit_progress(self, progress):
         # if isinstance(progress,str):
@@ -415,12 +419,24 @@ class MainWindow(QMainWindow):
                 parent=self,
             )  # get rid of extra ErrorBoxes and let excepthook handle everything?
 
-        self.data.x_fit = self.gf.x
-        self.data.y_fit = self.gf.y
-        self.data.z_fit = self.gf.Z_fit.T
-        self.data.DADS = self.gf.DADS.T
-        self.data.D = self.gf.D.T
-        self.data.residuum = self.gf.residuum.T
+        gf = self.gf
+        if self.gf_worker.fast_fit:  # TODO: move expansion into fittoolkit.GlobalFit
+            x, y = self.data.x, self.data.y
+            z_fit = interp2d(x, y, gf.x, gf.y, gf.Z_fit)                              # (len(y), len(x))
+            DADS = np.array([np.interp(y, gf.y, c) for c in gf.DADS.T]).T             # (len(y), n_comp)
+            D = np.array([np.interp(x, gf.x, k) for k in gf.D])                       # (n_comp, len(x))
+            residuum = self.data.z - z_fit.T   # check: same sign as gf.residuum
+        else:
+            x, y = gf.x, gf.y
+            z_fit, DADS, D = gf.Z_fit, gf.DADS, gf.D
+            residuum = gf.residuum.T
+
+        self.data.x_fit = x
+        self.data.y_fit = y
+        self.data.z_fit = z_fit.T
+        self.data.DADS = DADS.T
+        self.data.D = D.T
+        self.data.residuum = residuum
 
         # Make Plots
         self.make_plots()

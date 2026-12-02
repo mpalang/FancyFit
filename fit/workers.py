@@ -4,12 +4,11 @@ Created on Mon Jul 20 13:57:37 2026
 
 @author: moritzpalang
 """
-
-from fittoolkit import GlobalFit
-
 import traceback
 
 from PySide6.QtCore import QObject, Signal, Slot
+
+from fittoolkit import GlobalFit
 
 
 class GlobalFitWorker(QObject):
@@ -27,6 +26,20 @@ class GlobalFitWorker(QObject):
         self.parms = parms
         self.bounds = bounds
         self.settings = settings
+        self.fast_fit, x_points, y_points = self.settings.pop("fast_fit", [False, None, None])
+        if self.fast_fit:
+            self.reduce_data(int(x_points), int(y_points))
+
+    def reduce_data(self, x_points: int, y_points: int):
+        if x_points < len(self.x):
+            step = len(self.x) // x_points
+            self.x = self.x[::step]
+            self.z = self.z[:, ::step]
+
+        if y_points < len(self.y):
+            step = len(self.y) // y_points
+            self.y = self.y[::step]
+            self.z = self.z[::step, :]
 
     @Slot()
     def run(self):

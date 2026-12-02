@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Signal
 from PySide6.QtGui import QFont
 
-from gui.Elements import Button, Inputbox, Label, Dropdown, Slider, ParmRow
+from gui.Elements import Button, Inputbox, Label, Dropdown, Slider, ParmRow, Checkbox, Spinbox
 from utils.plotting import LineCanvas, ContourCanvas
 from utils.auxiliary import FitFunctions
 from utils.error_handling import ErrorBox
@@ -188,7 +188,7 @@ class FitSettingsPanel(QWidget):
         layout = self.main_layout
 
         Label(layout, "Mode", (0, 0))
-        self.mode_input = Dropdown(layout, ["Global", "Simple"], (0, 1))
+        self.mode_input = Dropdown(layout, ["Global", "Simple"], (0, 1, 1, 5))
         Label(layout, "Method", (1, 0))
         method_options = [
             "migrad",
@@ -201,7 +201,14 @@ class FitSettingsPanel(QWidget):
             "Powell",
             "BFGS",
         ]
-        self.method_input = Dropdown(layout, method_options, (1, 1))
+        self.method_input = Dropdown(layout, method_options, (1, 1, 1, 5))
+        Label(layout, "Fast Fit", (2, 0))
+        self.fast_fit_checkbox = Checkbox(layout, False, (2, 1))
+        Label(layout, "#x", (2, 2))
+        self.fast_fit_x_datapoints_input = Spinbox(layout, 20, (2, 3))
+        Label(layout, "#y", (2, 4))
+        self.fast_fit_y_datapoints_input = Spinbox(layout, 20, (2, 5))
+
 
     def create_connections(self):
         self.mode_input.currentTextChanged.connect(self.mode_changed)
