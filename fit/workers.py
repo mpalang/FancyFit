@@ -21,7 +21,7 @@ class GlobalFitWorker(QObject):
         super().__init__()
         self.x = data.x
         self.y = data.y
-        self.z = data.z.T
+        self.z = data.z
         self.funs = funs
         self.parms = parms
         self.bounds = bounds
@@ -34,12 +34,12 @@ class GlobalFitWorker(QObject):
         if x_points < len(self.x):
             step = len(self.x) // x_points
             self.x = self.x[::step]
-            self.z = self.z[:, ::step]
+            self.z = self.z[::step, :]
 
         if y_points < len(self.y):
             step = len(self.y) // y_points
             self.y = self.y[::step]
-            self.z = self.z[::step, :]
+            self.z = self.z[:, ::step]
 
     @Slot()
     def run(self):

@@ -73,7 +73,7 @@ class MainWindow(QMainWindow):
         # screen = QApplication.primaryScreen().availableGeometry()
         # window = self.frameGeometry()
         # window.moveCenter(screen.center())
-        self.move(100, 50)
+        self.move(100, 10)
 
         # Load and initialize
         self.load_settings()
@@ -422,20 +422,20 @@ class MainWindow(QMainWindow):
         gf = self.gf
         if self.gf_worker.fast_fit:  # TODO: move expansion into fittoolkit.GlobalFit
             x, y = self.data.x, self.data.y
-            z_fit = interp2d(x, y, gf.x, gf.y, gf.Z_fit)                              # (len(y), len(x))
-            DADS = np.array([np.interp(y, gf.y, c) for c in gf.DADS.T]).T             # (len(y), n_comp)
-            D = np.array([np.interp(x, gf.x, k) for k in gf.D])                       # (n_comp, len(x))
-            residuum = self.data.z - z_fit.T   # check: same sign as gf.residuum
+            z_fit = interp2d(x, y, gf.x, gf.y, gf.Z_fit)                              # (len(x), len(y))
+            DADS = np.array([np.interp(y, gf.y, c) for c in gf.DADS])            # (n_comp, len(y))
+            D = np.array([np.interp(x, gf.x, k) for k in gf.D.T]).T                       # (len(x), n_comp)
+            residuum = self.data.z - z_fit   # check: same sign as gf.residuum
         else:
             x, y = gf.x, gf.y
             z_fit, DADS, D = gf.Z_fit, gf.DADS, gf.D
-            residuum = gf.residuum.T
+            residuum = gf.residuum
 
         self.data.x_fit = x
         self.data.y_fit = y
-        self.data.z_fit = z_fit.T
-        self.data.DADS = DADS.T
-        self.data.D = D.T
+        self.data.z_fit = z_fit
+        self.data.DADS = DADS
+        self.data.D = D
         self.data.residuum = residuum
 
         # Make Plots
@@ -445,6 +445,7 @@ class MainWindow(QMainWindow):
         self.update_results()
 
         self.status_label2.setText("global fit")
+
 
     def fit_finished(self):
 
